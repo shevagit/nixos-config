@@ -97,6 +97,15 @@ in
     it's my call, made with the change in front of me, not a silent cleanup. A
     change I can account for (I tell you I just pulled, switched branches, or
     made an edit) is fine — proceed; the rule is for changes with no explanation.
+
+    # Session handoffs (inbox)
+
+    When I say we'll continue later, or on another machine, record it before the
+    session ends with `~/sync/bin/inbox` (details: ~/sync/claude-multimachine-setup):
+      inbox add "<next step>" --to <host> --session <id> --dir "$PWD"
+    Omit --to for any machine, `--to all-others` for every other box; keep work
+    handoffs in the work tree (via `claudew`). It then surfaces on the target
+    machine at login, on `cd` into the tree, and at session start.
   '';
   home.file.".claude-work/CLAUDE.md".source =
     config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.claude/CLAUDE.md";

@@ -161,6 +161,34 @@
       # zoxide init
       eval "$(zoxide init zsh)"
 
+      # inbox (~/sync/bin/inbox): surface reminders/handoffs for this host.
+      # Silent when nothing is pending, so no noise on a clean machine.
+      autoload -Uz add-zsh-hook
+      # (a) once per boot (XDG_RUNTIME_DIR is tmpfs): one-line count + notify.
+      if [[ -o interactive && -n "$commands[inbox]" ]]; then
+        _inbox_flag="''${XDG_RUNTIME_DIR:-/tmp}/.inbox-greeted"
+        if [[ ! -e "$_inbox_flag" ]]; then
+          : > "$_inbox_flag"
+          inbox check-all --notify 2>/dev/null
+        fi
+        unset _inbox_flag
+      fi
+      # (b) on entering ~/sync / ~/sync-work: that tree's items once (debounced).
+      _inbox_chpwd() {
+        [[ -n "$commands[inbox]" ]] || return
+        local t
+        case "$PWD" in
+          "$HOME"/sync-work|"$HOME"/sync-work/*) t=work ;;
+          "$HOME"/sync|"$HOME"/sync/*)           t=personal ;;
+          *) _INBOX_LAST_TREE=""; return ;;
+        esac
+        if [[ "$t" != "''${_INBOX_LAST_TREE:-}" ]]; then
+          _INBOX_LAST_TREE="$t"
+          inbox check --tree "$t" 2>/dev/null
+        fi
+      }
+      add-zsh-hook chpwd _inbox_chpwd
+
       # Key bindings for better navigation
       bindkey "^[[1;5D" backward-word      # Ctrl + Left Arrow
       bindkey "^[[1;5C" forward-word       # Ctrl + Right Arrow
