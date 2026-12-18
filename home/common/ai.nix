@@ -106,6 +106,14 @@ in
     Omit --to for any machine, `--to all-others` for every other box; keep work
     handoffs in the work tree (via `claudew`). It then surfaces on the target
     machine at login, on `cd` into the tree, and at session start.
+
+    Every handoff also gets a Google Calendar event on my primary calendar (no
+    need to ask; skip only if no Calendar connector is available, and say so):
+    on the handoff's due date, else the next working day; 10:00 Europe/Athens,
+    30 min, default reminders, no attendees. Title `<ticket>: <next step>`;
+    description = the inbox id, where the notes are, and the ticket link. Give
+    the inbox item the same date with `--due`, and tell me the event time so I
+    can move it.
   '';
   home.file.".claude-work/CLAUDE.md".source =
     config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.claude/CLAUDE.md";
