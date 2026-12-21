@@ -18,6 +18,7 @@
         ./vscode-plugins.nix
         ./neovim.nix
         ./ai.nix
+        ./inbox-ui.nix  # inbox web UI on 127.0.0.1:8765
         ./ansible.nix
         # ./hyprpanel.nix  # Disabled - replaced by DMS (Dank Material Shell)
         ./dms  # DMS (Dank Material Shell) configuration
