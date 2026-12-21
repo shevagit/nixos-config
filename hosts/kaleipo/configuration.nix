@@ -50,13 +50,39 @@
   # Or use NetworkManager (simpler for homelab):
   networking.networkmanager.enable = true;
 
+  # SSH stays open on the LAN on purpose (openFirewall defaults to true): it is
+  # the way in when tailscale is down, and kaleipo has no easy console. Keys
+  # only, so that open port cannot be used to guess passwords.
   services.openssh = {
     enable = true;
     settings = {
       PasswordAuthentication = false;
+      # With UsePAM, keyboard-interactive still offers a password prompt even
+      # when PasswordAuthentication is off.
+      KbdInteractiveAuthentication = false;
+      AuthenticationMethods = "publickey";
       PermitRootLogin = "no";
     };
   };
+
+  # Ports that Docker publishes (e.g. hdmi-stream-web's 0.0.0.0:8080) are
+  # DNAT'd in FORWARD and never reach the nixos-fw INPUT rules. Drop new
+  # connections arriving from the physical NICs (en*/wl*) before Docker's own
+  # rules see them; tailscale0 and container-initiated traffic are unaffected.
+  # The delete-then-insert keeps it idempotent across firewall reloads; Docker
+  # creates DOCKER-USER if missing and never flushes it.
+  networking.firewall.extraCommands = ''
+    for ifc in en+ wl+; do
+      ip46tables -N DOCKER-USER 2>/dev/null || true
+      ip46tables -D DOCKER-USER -i "$ifc" -m conntrack --ctstate NEW -j DROP 2>/dev/null || true
+      ip46tables -I DOCKER-USER -i "$ifc" -m conntrack --ctstate NEW -j DROP
+    done
+  '';
+  networking.firewall.extraStopCommands = ''
+    for ifc in en+ wl+; do
+      ip46tables -D DOCKER-USER -i "$ifc" -m conntrack --ctstate NEW -j DROP 2>/dev/null || true
+    done
+  '';
 
   # User account
   users.users.sheva = {
